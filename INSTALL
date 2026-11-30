@@ -1,6 +1,6 @@
 1. Install source code and set working directory
-   git clone https://github.com/travismetcalfe/amp2 amp2_1
-   export AMP2=~/amp2_1
+   git clone https://github.com/travismetcalfe/amp2 amp2.1
+   export AMP2=~/amp2.1
 
 2. Download and install MesaSDK
    cd $AMP2/setup
