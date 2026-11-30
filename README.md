@@ -5,7 +5,7 @@ Version 2.1 of the AMP science code is built around the MESA stellar evolution c
 GYRE pulsation code (version 9.1.1) and an update to EM (version 2.0) that allows for fitting the frequency
 separation ratios rather than the individual frequencies. A sample input file (obs.dat) is included.
 
-git clone https://github.com/travismetcalfe/amp2
+git clone https://github.com/travismetcalfe/amp2 amp2_1
 
 and follow the installation instructions in INSTALL.
 
