@@ -1,48 +1,53 @@
 0. Install the source code
-   git clone https://github.com/travismetcalfe/amp2
-   
+   git clone https://github.com/travismetcalfe/amp2 amp2_1
+
 1. Set working directory
-   export AMP2=~/amp2
+   export AMP2=~/amp2_1
 
 2. Download and install MesaSDK
    cd $AMP2/setup
-   wget -U 'NoName' http://user.astro.wisc.edu/~townsend/resource/download/mesasdk/mesasdk-x86_64-linux-20.3.2.tar.gz
+   wget -U 'NoName' https://zenodo.org/records/20598423/files/mesasdk-x86_64-linux-26.6.1.tar.gz
    cd $AMP2
-   tar xvfz setup/mesasdk-x86_64-linux-20.3.2.tar.gz
-   export MESASDK_ROOT=$AMP2/mesasdk
+   tar xvfz setup/mesasdk-x86_64-linux-26.6.1.tar.gz
+   export MESASDK_ROOT=$AMP2/mesasdk-26.6.1
    source $MESASDK_ROOT/bin/mesasdk_init.sh
 
 3. Download and install MESA
    cd $AMP2/setup
-   wget -U 'NoName' https://zenodo.org/record/3698354/files/mesa-r12778.zip
+   wget -U 'NoName' https://zenodo.org/records/19722306/files/mesa-26.04.1.zip
    cd $AMP2
-   unzip setup/mesa-r12778.zip
-   export MESA_DIR=$AMP2/mesa-r12778
-   cd $MESA_DIR/star/private
-   tar xvfz $AMP2/setup/mesa-star-private.tgz
+   unzip setup/mesa-26.04.1.zip
+   export MESA_DIR=$AMP2/mesa-26.04.1
    cd $MESA_DIR
-   cp $AMP2/setup/star-test-ck star/test/ck
+   export LD_LIBRARY_PATH=$MESASDK_ROOT/lib:$LD_LIBRARY_PATH
+   export XZ_OPT="--threads=1"
    ./install
+   export LD_LIBRARY_PATH=$(echo $LD_LIBRARY_PATH | sed -e "s|$MESASDK_ROOT/lib:||g")
 
 4. Download and install GYRE
    cd $AMP2/setup
-   wget -U 'NoName' https://github.com/rhdtownsend/gyre/archive/v6.0.tar.gz   
+   wget -U 'NoName' https://github.com/rhdtownsend/gyre/releases/download/v9.1.1/gyre-9.1.1.tar.gz
    cd $AMP2
-   tar xvfz setup/v6.0.tar.gz
-   export GYRE_DIR=$AMP2/gyre-6.0
-   cp $AMP2/setup/gyre_atmos.fpp $GYRE_DIR/src/common
-
-5. Install and build EM
-   cd $AMP2/setup
-   wget -U 'NoName' https://github.com/rhdtownsend/em/archive/v1.0.tar.gz
-   cd $AMP2
-   tar xvfz setup/v1.0.tar.gz
-   cd em-1.0/src
+   tar xvfz setup/gyre-9.1.1.tar.gz
+   export GYRE_DIR=$AMP2/gyre-9.1.1
+   cd $GYRE_DIR
    make
-   make -f Makefile.f77 pikaia_amp2
+
+5. Download and install EM (including a patch to MESA)
+   cd $AMP2/setup
+   wget -U 'NoName' https://github.com/rhdtownsend/em/archive/v2.0.tar.gz
+   cd $AMP2
+   tar xvfz setup/v2.0.tar.gz
+   cd $MESA_DIR
+   patch -p1 < $AMP2/em-2.0/patches/mesa-26.04.1-double-points.patch
+   cd star && ./mk && ./export
+   cd $AMP2/em-2.0
+   make
+   cd src/amp
+   make pikaia_amp2
 
 6. Run a test model to fit solar data
    cd $AMP2
-   export OMP_NUM_THREADS=4   
-   ./testffamp2 0.25 0.53 0.57 0.38
-   "chisq_r=   1.3935171264928805"
+   export OMP_NUM_THREADS=4
+   ./em/bin/testffamp2 0.26 0.52 0.45 0.40
+   "chisq_r=   2.0985715524945405"
